@@ -30,7 +30,8 @@ CONFIRM = 'delete '
 GH_POLL_S = 20
 TEXT_CAP = 400
 MODES = ('all', 'sh', 'ses', 'gh')
-ICONS = {'all': '', 'sh': '\ue957 ', 'ses': '\uec82 ', 'msg': '\ueac7 ', 'gh': '\uf408 '}
+ICONS = {'all': '', 'sh': '\ue957 ', 'ses': '\uec77 ', 'msg': '\ueac7 ', 'gh': '\uf408 '}
+AGENT_ICONS = {'cc': '\uec82 ', 'cdx': '\uec81 ', 'agy': '\uec21 '}
 FOOTERS = {
     'gh': '↵ view  ctrl-o browser  ctrl-r refresh  tab mode  ? keys',
     'ses:sessions': '↵ resume  ctrl-t messages  ctrl-x delete  ctrl-d here  tab mode  ? keys',
@@ -493,7 +494,8 @@ def cmd_list(mode, cwd_filter, ses_view='sessions'):
         if src in ('ses', 'msg'):
             agent = meta.split('|')[2] if meta.count('|') >= 2 else 'cc'
             colour = AGENT_COLORS.get(agent, ACCENT)
-            tag = f'{colour}{ICONS[src]}{agent:<3}{RESET}'
+            icon = AGENT_ICONS.get(agent, ICONS[src])
+            tag = f'{colour}{icon}{agent:<3}{RESET}'
         else:
             colour = RED if failed else ACCENT if src != 'sh' else ''
             tag = f'{colour}{ICONS[src]}{src:<3}{RESET}'
