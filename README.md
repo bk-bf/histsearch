@@ -1,6 +1,6 @@
 # histsearch
 
-A kitty kitten that searches your shell history, your Claude Code sessions and your GitHub issues, pull requests and commits together. Ctrl+F opens it over the current window, and Enter either puts a command on your prompt, resumes a Claude session, or reads an issue in place.
+A kitty kitten that searches your shell history, your agent sessions (Claude Code, Codex and Antigravity) and your GitHub issues, pull requests and commits together. Ctrl+F opens it over the current window, and Enter either puts a command on your prompt, resumes a session, or reads an issue in place.
 
 ![histsearch searching for "rebase" across shell history, Claude messages and sessions](docs/screenshot.png)
 
@@ -9,8 +9,7 @@ A kitty kitten that searches your shell history, your Claude Code sessions and y
 | Tag | Source | Enter does |
 |---|---|---|
 | `sh` | your zsh history, from [atuin](https://atuin.sh)'s database | types the command on your prompt, unrun |
-| `cc` | your prompts, Claude's replies and the Bash commands it ran, from `~/.claude/projects/*/*.jsonl` | resumes that session |
-| `ses` | one row per Claude session, by title, with continuations merged | resumes that session |
+| `ses` | agent sessions and transcripts from Claude Code (`cc`), Codex (`cdx`) and Antigravity (`agy`). Press `Ctrl+T` in `ses` mode to toggle between one row per session and full-text message/command search | resumes that session (`claude --resume`, `codex resume`, `agy --resume`) |
 | `gh` | open issues and pull requests of your GitHub account, and commits of the repos you are working in, through [`gh`](https://cli.github.com) | opens it in a viewer inside the popup |
 
 Open issues and pull requests also show up in `all`. Rows are newest first. Search words match exactly, not fuzzily, so prose doesn't drown out results. A red `sh` tag means the command exited non-zero.
@@ -22,8 +21,9 @@ Open issues and pull requests also show up in `all`. Rows are newest first. Sear
 | Enter | insert the command, or resume the session in a new tab |
 | Alt+Enter | copy it instead |
 | Ctrl+X | delete it, after a `y/n` in the prompt (see below) |
-| Tab / Shift+Tab | cycle mode: `all` → `sh` → `cc` → `ses` → `gh` |
-| Ctrl+S / Ctrl+C | toggle shell-only / Claude-only |
+| Tab / Shift+Tab | cycle mode: `all` → `sh` → `ses` → `gh` |
+| Ctrl+S / Ctrl+C | toggle shell-only / sessions-only |
+| Ctrl+T | in `ses`: toggle between sessions and messages; in `gh`: cycle issues/PRs/commits |
 | Ctrl+D | only entries from the directory you opened it in |
 | Ctrl+P / Ctrl+N | earlier searches |
 | Ctrl+R | refresh the list now, GitHub included |
@@ -32,7 +32,7 @@ Open issues and pull requests also show up in `all`. Rows are newest first. Sear
 
 Each new open restores your last query, mode and cursor row.
 
-Ctrl+X on a `sh` row deletes every run of that command through atuin, so the deletion syncs. A run that shares its second with a longer command starting the same way is kept, and the footer says how many. On a `cc` row it hides that message from histsearch. On a `ses` row it **deletes the session's transcripts** from `~/.claude/projects`, every merged continuation included, so `claude --resume` can no longer find them.
+Ctrl+X on a `sh` row deletes every run of that command through atuin, so the deletion syncs. A run that shares its second with a longer command starting the same way is kept, and the footer says how many. On a message row it hides that message from histsearch. On a session row it **deletes the session's transcripts** (every merged continuation included).
 
 ### In `gh` mode
 
@@ -104,4 +104,4 @@ For atuin, put this in `.zshrc`. The `CLAUDECODE` check keeps commands that Clau
 | `hs.py` | plain `python3`, called by fzf | builds the index, prints rows and previews, switches modes |
 | `ghmode.py` | imported by `hs.py` | fetches and caches GitHub data, finds the session's repos, renders previews and runs the viewer |
 
-Transcripts are indexed into one TSV per session under `~/.cache/histsearch/cc/`. A session is only re-read when its transcript's size or mtime changes, so after the first build an open takes well under 100 ms. GitHub data is cached under `~/.cache/histsearch/gh/`. The last search and the `gh` filters live in `~/.local/state/histsearch/`. atuin's database is opened read-only.
+Transcripts are indexed into one TSV per session under `~/.cache/histsearch/ses/`. A session is only re-read when its transcript's size or mtime changes, so after the first build an open takes well under 100 ms. GitHub data is cached under `~/.cache/histsearch/gh/`. The last search and the `gh` filters live in `~/.local/state/histsearch/`. atuin's database is opened read-only.
