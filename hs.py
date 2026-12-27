@@ -26,6 +26,7 @@ CACHE = os.path.join(os.environ.get('XDG_CACHE_HOME', os.path.join(HOME, '.cache
 PENDING = os.path.join(os.path.dirname(STATE), 'pending.json')
 HIDDEN = os.path.join(os.path.dirname(STATE), 'hidden.json')
 BACKDROP = os.path.join(os.path.dirname(STATE), 'keys-backdrop')
+RESUMES = os.path.join(os.path.dirname(STATE), 'resumes.log')
 CONFIRM = 'delete '
 GH_POLL_S = 20
 TEXT_CAP = 400
@@ -116,6 +117,12 @@ def resume_cmd(agent, sid):
     if agent == 'agy':
         return f'agy --resume {sid}'
     return f'claude --resume {sid}'
+
+
+def log_resume(cmd, cwd):
+    os.makedirs(os.path.dirname(RESUMES), exist_ok=True)
+    with open(RESUMES, 'a', encoding='utf-8') as fh:
+        fh.write(f'{time.strftime("%F %T")}\t{cwd}\t{cmd}\n')
 
 
 def index_claude_session(path):

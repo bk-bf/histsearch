@@ -121,6 +121,7 @@ def handle_result(args, answer, target_window_id, boss):
             w.paste_text(answer['text'])
     elif action == 'resume':
         cwd = answer['cwd'] if os.path.isdir(answer['cwd']) else os.path.expanduser('~')
+        hs.log_resume(answer['cmd'], cwd)
         if herdr_pane:
             resume_in_herdr(answer['cmd'], cwd)
         else:
